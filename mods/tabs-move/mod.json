@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Tabs (move to space)",
+  "cloned_from": { "name": "tabs", "version": "0.1.18" },
+  "palette": [
+    { "title": "Move tab to space…", "command": "tabs-move.move", "words": "tab space move split" }
+  ]
+}
