@@ -9,11 +9,16 @@ in the folder it came from and asks for its name.
 The core is one mod, `tab-move`, which holds the menu and the move itself. It
 works with any tab bar and any sidebar: each needs a few lines, listed in
 **Built from → Wiring it into your tab bar and sidebar**. The repo also has
-both wired up on top of the stock mods: `tabs-move` (the stock `tabs`) and
-`spaces-move` (the stock `spaces`). If your layout uses the stock tab bar and
-spaces list, point its blocks at those two. If it uses others (Better Tabs,
-Space Folders, your own), install only `tab-move` and add the lines to what you
-have.
+them wired up on top of Herdr's own mods:
+
+- `sheet-tabs-move` and `sheet-side-move`: the default `main` layout's
+  `sheet-tabs` and `sheet-side` (Herdr 0.1.20 and later).
+- `tabs-move` and `spaces-move`: the older stock `tabs` and `spaces` (0.1.18),
+  still available for personal layouts.
+
+If your layout uses one of those pairs, point its blocks at the wired copies.
+If it uses others (Better Tabs, Space Folders, your own), install only
+`tab-move` and add the lines to what you have.
 
 ## What you see
 
@@ -33,8 +38,10 @@ have.
   260px dialog mid-window, for the shown tab.
 - **Sidebar**: while a tab is dragged over a space row, that row gets a 1px
   `accent` border.
-- `tabs-move` and `spaces-move` look exactly like the stock `tabs` and `spaces`
-  (0.1.18).
+- The wired copies look exactly like the mods they come from: `sheet-tabs-move`
+  and `sheet-side-move` like `sheet-tabs` and `sheet-side` 0.1.20,
+  `tabs-move` and `spaces-move` like `tabs` and `spaces` 0.1.18. In the narrow
+  sidebar rail the outlined drop target is the space's cell.
 
 ## How it behaves
 
@@ -164,16 +171,40 @@ releaseTab(cx) {
 - On the sidebar root: `.on_window_mouse_up("left", (_e, cx) => this.releaseTab(cx))`
   and a left `on_mouse_down` that clears a stale `"tab-move.drag"`.
 - If the sidebar reorders spaces by drag, also skip the drop while its own
-  drag is held (`spaces-move` checks `this.pressed !== null`).
+  drag is held (`spaces-move` and `sheet-side-move` check `this.pressed !== null`).
+
+### `mods/sheet-tabs-move/` and `mods/sheet-side-move/` (optional)
+
+Copies of `sheet-tabs` and `sheet-side` 0.1.20 with exactly the wiring above,
+their own `mods/sheet-tabs-move/` asset paths and `sheet-side-move` overlay
+names. `sheet-tabs-move` has the `sheet-tabs-move.move` command and the palette
+entry; `keys.json` here binds it. In `sheet-side-move` the wiring is split the
+way the mod is: the drop methods live on `SpaceList` (`spaces.js`, both the
+open rows and the rail cells), the window mouse-up and the stale-drag clear on
+the spaces part's root (`main.js`).
+
+To use them, clone the default layout and point the clone's blocks at them:
+
+```sh
+herdr-app do layout.clone '{"name":"main","as":"my-main"}'
+```
+
+then in `layouts/my-main.json` change the four `"mod": "sheet-side"` blocks
+(parts `top`, `spaces`, `agents`, `foot`) to `"sheet-side-move"` and the
+`"mod": "sheet-tabs"` block to `"sheet-tabs-move"`. Herdr doesn't update
+clones: after a Herdr update that changes `sheet-tabs` or `sheet-side`, take
+the new copies and add the wiring again.
 
 ### `mods/tabs-move/` and `mods/spaces-move/` (optional)
 
 These are copies of stock `tabs` and `spaces` 0.1.18 with exactly the wiring
 above. `tabs-move` has its own `mods/tabs-move/win-*.svg` paths, the
-`tabs-move.move` command and the palette entry; `keys.json` here binds it. To
-use them, set the layout's blocks to `"content": {"mod": "tabs-move"}` and
+`tabs-move.move` command and the palette entry. To use them, set the layout's
+blocks to `"content": {"mod": "tabs-move"}` and
 `"content": {"mod": "spaces-move"}`, in a layout the person owns, keeping each
-block's id, size and `window_drag`.
+block's id, size and `window_drag`, and bind `ctrl-shift-m` to
+`tabs-move.move` instead (in a `"layout:<name>"` section of `keys.json` if
+other layouts use another bar).
 
 ## Watch out
 
@@ -197,6 +228,10 @@ block's id, size and `window_drag`.
 - **The document goes through a pipe, not argv.** It is large, so jq runs on the
   core side of the pipe to stay under the argument-length limit.
 - **Only local tabs move.** Tabs on remote machines are refused.
+- **The drop target listens only once a drag has started.** Sidebar rows add
+  `on_window_mouse_move` when `"tab-move.drag"` is set, which takes one
+  redraw after the press. A drag let go faster than that (well under half a
+  second) can land nowhere; at a hand's pace it is always in time.
 
 ## Done when
 

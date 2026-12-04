@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Sheet tabs (move to space)",
+  "cloned_from": { "name": "sheet-tabs", "version": "0.1.20" },
+  "palette": [
+    { "title": "Move tab to space…", "command": "sheet-tabs-move.move", "words": "tab space move workspace" }
+  ]
+}
