@@ -46,8 +46,10 @@ If it uses others (Better Tabs, Space Folders, your own), install only
 ## How it behaves
 
 - **Clicking a target** moves the tab there. The menu stays open (rows turn
-  `dim`) until this screen shows the tab in its new space, then closes. You're
-  switched to the target space.
+  `dim`) until this screen shows the tab in its new space, then closes.
+- **The shown tab follows**: moving the tab on screen (by menu, key or drag)
+  then runs `space.select` on its new space and `tab.select` on it. Moving a
+  tab that isn't shown leaves the screen as it was.
 - **New space**: a space is appended with the source space's folder and no name,
   the tab goes there, then `space.rename` asks for a name.
 - **A source space left empty** is removed, as when its last tab closes.

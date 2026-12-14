@@ -9,7 +9,7 @@
 // size never meets the argument-length limit; a write that lost a race with
 // another screen (version conflict) reads again and retries.
 
-import { exec, spaces, notify } from "herdr";
+import { exec, spaces, notify, run } from "herdr";
 
 const SCRIPT = String.raw`
 set -eu
@@ -65,6 +65,8 @@ export async function moveTab(tabId, to, cx) {
   const why = refusal(tabId);
   if (why) return fail(why, "warning");
   const src = spaces().find((s) => s.tabs.some((t) => t.id === tabId));
+  // The tab on screen stays on screen: after the move its new space shows, with it selected.
+  const shown = src.active && src.tabs.some((t) => t.id === tabId && t.active);
   const id = to ?? `sp${hex(32)}`;
   const fresh = to ? "null" : JSON.stringify({ name: "", folder: src.folder ?? "" });
   let r;
@@ -72,5 +74,6 @@ export async function moveTab(tabId, to, cx) {
   catch (e) { return fail(String(e?.message ?? e)); }
   if (r.code !== 0) return fail((r.stderr || r.stdout).trim());
   for (let i = 0; i < 30 && !spaces().find((s) => s.id === id)?.tabs.some((t) => t.id === tabId); i++) await cx.sleep(100);
+  if (shown) { run("space.select", { id }); run("tab.select", { id: tabId }); }
   return id;
 }
